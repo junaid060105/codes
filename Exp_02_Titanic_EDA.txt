@@ -1,0 +1,73 @@
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 1. Load Dataset
+df = sns.load_dataset('titanic')
+
+print("Raw dataset (first 5):\n", df.head())
+print("Shape of dataset:\n", df.shape)
+
+print("Dataset info:")
+df.info()
+
+# 2. Statistical Analysis
+print("Mean:", df['age'].mean())
+print("Median:", df['age'].median())
+print("Mode:", df['age'].mode()[0])
+print("Standard Deviation:", df['age'].std())
+print("Variance:", df['age'].var())
+print("Skewness:", df['age'].skew())
+print("Kurtosis:", df['age'].kurt())
+
+# 3. Count Passengers by Class
+print(df['class'].value_counts())
+
+# 4. Missing Values Heatmap
+sns.heatmap(df.isnull())
+plt.title('Missing Values')
+plt.show()
+
+# 5. Age Distribution
+sns.histplot(df['age'].dropna(), kde=True)
+plt.title('Age Distribution')
+plt.show()
+
+# 6. Passenger Count
+sns.countplot(x='class', data=df)
+plt.title('Passenger Count')
+plt.show()
+
+# 7. Fare Boxplot
+sns.boxplot(y=df['fare'])
+plt.title('Fare Boxplot')
+plt.show()
+
+# 8. Age vs Fare Scatterplot
+sns.scatterplot(x='age', y='fare', hue='survived', data=df)
+plt.title('Age vs Fare')
+plt.show()
+
+# 9. Survival Rate by Class
+survival_rate = df.groupby('class', observed=False)['survived'].mean()
+
+survival_rate.plot(kind='bar')
+plt.title('Survival Rate by Class')
+plt.xlabel('Passenger Class')
+plt.ylabel('Survival Rate')
+plt.show()
+
+# 10. Correlation Heatmap
+num_df = df.select_dtypes(include=np.number)
+
+sns.heatmap(num_df.corr(), annot=True)
+plt.title('Correlation Heatmap')
+plt.show()
+
+# 11. Pairplot
+cols = ['survived', 'age', 'fare', 'sibsp', 'parch']
+
+sns.pairplot(df[cols].dropna(), hue='survived')
+plt.show()

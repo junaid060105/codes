@@ -1,0 +1,53 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+# 1. Load Iris dataset and standardize four features
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+X_scaled = StandardScaler().fit_transform(X)
+
+# 2. Fit PCA with all components and study explained variance
+pca_full = PCA()
+pca_full.fit(X_scaled)
+
+print("Explained variance ratio:",
+      pca_full.explained_variance_ratio_.round(4))
+print("Cumulative variance:",
+      np.cumsum(pca_full.explained_variance_ratio_).round(4))
+
+# 3. Reduce data to two principal components
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Original shape:", X.shape)
+print("Reduced shape:", X_pca.shape)
+print("Variance kept by 2 components:",
+      pca.explained_variance_ratio_.sum())
+
+# 4. Scree plot
+plt.bar(range(1, 5), pca_full.explained_variance_ratio_)
+plt.plot(
+    range(1, 5),
+    np.cumsum(pca_full.explained_variance_ratio_),
+    marker='o', color='red'
+)
+plt.xlabel('Principal Component')
+plt.ylabel('Explained Variance Ratio')
+plt.title('Scree Plot')
+plt.grid(True)
+plt.show()
+
+# 5. Plot 2-D projection coloured by actual species
+for i, name in enumerate(iris.target_names):
+    plt.scatter(X_pca[:,0], X_pca[:,1], c = clusters)
+
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.title('PCA of Iris Dataset')
+plt.grid(True)
+plt.show()

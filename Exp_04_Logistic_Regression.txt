@@ -1,0 +1,32 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+x = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])
+y_continuous = np.array([35, 40, 45, 52, 55, 63, 68, 74, 82, 88])
+
+y = (y_continuous >= 60).astype(int)
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size = 0.2, random_state=42)
+
+model = LogisticRegression()
+model.fit(x_train, y_train)
+
+y_pred = model.predict(x_test)
+print("Accuracy: ", accuracy_score(y_test, y_pred))
+print("Classification report: ", classification_report(y_test, y_pred, zero_division = 0))
+print("Confusion Matrix: ", confusion_matrix(y_test, y_pred))
+
+x_sorted = np.sort(x, axis = 0).ravel()
+y_prob = model.predict_proba(x_sorted.reshape(-1, 1))[:, 1]
+
+plt.scatter(x, y, color = 'red', label = 'actual data')
+plt.plot(x_sorted, y_prob, color = 'blue', label = 'logistic regreesion curve')
+plt.axhline(0.5, color='grey', linestyle='--', label='decision threshold 0.5')
+plt.xlabel('study hours')
+plt.ylabel('probablity of passing')
+plt.grid()
+plt.legend()
+plt.show()

@@ -1,0 +1,62 @@
+import pandas as pd
+import numpy as np
+
+df = pd.read_excel('employee_raw_data.xlsx', sheet_name = 'Employees')
+print("Raw data: ", df)
+print("Shape of data: ", df.shape)
+print("Data info: ", df.info())
+
+print("Total missing values:\n", df.isnull().sum())
+
+df = df.drop_duplicates()
+
+df['Salary'] = pd.to_numeric(df['Salary'], errors = 'coerce')
+df['Age'] = pd.to_numeric(df['Age'], errors = 'coerce')
+
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+
+df['Name'] = df['Name'].str.strip()
+df['Gender'] = df['Gender'].str.strip().str.upper().replace({
+    'MALE':'Male', 'M':'Male', 'FEMALE':'Female', 'F':'Female'
+})
+df['Department'] = df['Department'].str.strip().str.upper()
+
+df['Gender'] = df['Gender'].fillna(df['Gender'].mode()[0])
+df['Department'] = df['Department'].fillna(df['Department'].mode()[0])
+
+print('\nMissing values after treatment: ', df.isnull().sum())
+print("\nStandardized Data:\n", df)
+
+df['JoiningDate'] = pd.to_datetime(df['JoiningDate'], errors='coerce', format = 'mixed', dayfirst = False)
+
+df['Age'] = df['Age'].astype(int)
+
+q1 = df['Age'].quantile(0.25)
+q3 = df['Age'].quantile(0.75)
+
+iqr = q3 - q1
+
+lower_bound = q1 - 1.5 * iqr
+upper_bound = q3 + 1.5 * iqr
+
+print("\nLower bound: ", lower_bound)
+print("Upper bound: ", upper_bound)
+
+df['Age'] = np.where(df['Age'] > upper_bound, upper_bound, np.where(df['Age'] < lower_bound, lower_bound, df['Age']))
+
+print("\nAge after outlier treatment: \n", df['Age'])
+
+df_encoded = pd.get_dummies(df, columns = ['Gender', 'Department'], drop_first=True)
+print("After one hot encoding:\n", df_encoded.head())
+
+salary_min = df_encoded['Salary'].min()
+salary_max = df_encoded['Salary'].max()
+
+if salary_max != salary_min:
+    df_encoded['Salary_normalized'] = ((df_encoded['Salary'] - salary_min) / (salary_min - salary_max))
+else:
+    df_encoded['Salary_normalized'] = 0.0
+
+print("\nFinal Dataset: \n", df_encoded)
+print("\n Final data types: \n", df_encoded.dtypes)
